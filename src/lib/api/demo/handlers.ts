@@ -47,7 +47,7 @@ function omit<T extends object, K extends keyof T>(obj: T, key: K): Omit<T, K> {
 }
 
 const emptyCounts = (): SentimentCounts => ({ like: 0, dislike: 0, want: 0 });
-const emptyGroups = (): Record<Group, number> => ({ pm: 0, sponsor: 0, other: 0 });
+const emptyGroups = () => Object.fromEntries(RESPONDENT_GROUPS.map((g) => [g, 0])) as Record<Group, number>;
 
 function projectOr404(projectId: Id) {
   const project = db.projects.find((p) => p.id === projectId);
@@ -277,7 +277,6 @@ function mentionsFor(responseIds: Set<Id>) {
 }
 
 // The three groups filters and charts use. pm and sponsor match a respondent group of the same name.
-const broadGroup = (g: RespondentGroup): Group => (g === "pm" || g === "sponsor" ? g : "other");
 
 // Every like / dislike / want: survey mentions plus manual feedback, after filters
 // (the backend's feedback_mentions view). Counts and scores read these; response lists don't.
@@ -298,7 +297,7 @@ function manualFor(projectId: Id, filters: ProjectFilters = {}) {
   const to = filters.to ? Date.parse(filters.to) + DAY : Infinity;
   return db.feedback.filter((e) => {
     const t = Date.parse(e.createdAt);
-    return e.projectId === projectId && t >= from && t < to && (!filters.group || broadGroup(e.group) === filters.group);
+    return e.projectId === projectId && t >= from && t < to && (!filters.group || e.group === filters.group);
   });
 }
 
@@ -941,7 +940,7 @@ export const demoApi: DemoApi = {
     );
     const statusOf = (r: db.ResponseRow): ResponseStatus => (r.analyzedAt ? "analyzed" : "pending");
     const facets = {
-      group: { pm: 0, sponsor: 0, other: 0 },
+      group: emptyGroups(),
       status: { analyzed: 0, pending: 0 },
     };
     for (const r of base) {
@@ -1067,18 +1066,22 @@ export const demoApi: DemoApi = {
     projectOr404(projectId);
     const rs = responsesFor(projectId, filters);
     const vendorIds = vendorIdsOf(projectId);
+    const links = mentionsFor(new Set(rs.map((r) => r.id)));
+    const manual = manualFor(projectId, filters);
+    // With a group picked, only the features that group talked about.
+    const talkedAbout = new Set([...links.map((m) => m.featureId), ...manual.map((e) => e.featureId)]);
     return {
       responses: rs.map(toSurveyResponse),
       features: db.features
-        .filter((f) => f.projectId === projectId)
+        .filter((f) => f.projectId === projectId && (!filters?.group || talkedAbout.has(f.id)))
         .map((f) => ({ id: f.id, name: f.name, coverage: coverageOf(f.id, vendorIds), vendorIds: offeredBy(f.id), source: f.source })),
       vendors: db.vendors.filter((v) => v.projectId === projectId).map((v) => ({ id: v.id, name: v.name })),
-      links: mentionsFor(new Set(rs.map((r) => r.id))).map((m) => ({
+      links: links.map((m) => ({
         responseId: m.responseId,
         featureId: m.featureId,
         kind: m.kind,
       })),
-      manual: manualFor(projectId, filters)
+      manual: manual
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map((e) => ({ ...toFeedbackEntry(e), featureId: e.featureId })),
     };

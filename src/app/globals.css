@@ -28,10 +28,17 @@
   --color-cov-all: #3b4352;
   --color-cov-some: #a9b1bd;
 
-  /* Respondent groups: one blue ramp */
+  /* Respondent groups: one distinct hue per survey role; sponsor and other stay pale */
   --color-group-pm: #2b50c8;
+  --color-group-congo: #0e8a7e;
+  --color-group-acquisition: #d4701c;
+  --color-group-data-cell: #7a4fd6;
+  --color-group-comops: #c8417f;
+  --color-group-wit: #5c9a24;
+  --color-group-pa: #1798c4;
+  --color-group-pd: #a3802a;
   --color-group-sponsor: #7b92e3;
-  --color-group-other: #c3cdf1;
+  --color-group-other: #b7bfcc;
 }
 
 @theme inline {

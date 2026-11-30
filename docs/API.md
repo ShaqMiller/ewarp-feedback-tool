@@ -100,7 +100,7 @@ Sources for the exact shapes: the schema names refer to `components.schemas` in 
 | Errors | Non-2xx status with `{ "error": { "code": "not_found", "message": "Feature ftr_99 not found" } }`. Use `404` for unknown IDs and `400` (`bad_request`) for invalid query params. The front end shows its 404 page on `404` and a retryable error everywhere else. |
 | Extra fields | Fine. The UI ignores fields it doesn't know. Missing or mistyped fields break it. |
 | Empty values | Return empty lists, `0` counts and `null` where a schema allows it (e.g. `lastResponseAt`, summary `text`). Never omit a field. |
-| Filters | `from`, `to` (inclusive ISO dates) and `group` (`pm`, `sponsor` or `other`) where an endpoint lists "Filters: yes". The UI doesn't send them yet, but it will once the date-range and group controls ship. |
+| Filters | `from`, `to` (inclusive ISO dates) and `group` (a respondent group, below) where an endpoint lists "Filters: yes". The UI doesn't send them yet, but it will once the date-range and group controls ship. |
 
 ## Data model
 
@@ -124,7 +124,7 @@ These are the tables the demo data is built from ([`demo/db.ts`](../src/lib/api/
 | Term | Definition |
 |---|---|
 | Mention | One `mention` row **or one manual feedback entry**. Both count the same in every number below and in sentiment counts. Response lists only show survey responses. |
-| Respondent group | Who said it: `pm`, `pd`, `pa`, `congo`, `acquisition`, `data_cell`, `comops`, `wit`, `sponsor` or `other`. Each has a weight. The `group` filter and charts still use the three broad groups: `pm` and `sponsor` map to themselves, the rest to `other`. |
+| Respondent group | Who said it, from the survey's "What is your primary role at DIU?": `pm` (Project Manager), `congo` (CONGO), `acquisition` (Acquisitions), `data_cell` (Data Cell), `comops` (CommOps), `wit` (WIT), `pa` (Portfolio Analyst), `pd` (Portfolio Director), plus `sponsor` (Sponsor's team, for feedback admins add) and `other` (a role we don't recognise). Every `group` field, filter and count uses these; each has a weight. Counts list every group, 0 when none. |
 | Score | Per vendor, 0–100. See `GET /projects/:projectId/scores` below. |
 | Request | A feature with at least one `want` mention. |
 | Unmet request | A request that no vendor in the project offers. |
@@ -186,8 +186,8 @@ Used by: Dashboard → "Responses by week". Returns `weeks` buckets ending with 
 ```json
 {
   "weeks": [
-    { "weekStart": "2026-09-21", "counts": { "pm": 2, "sponsor": 1, "other": 0 } },
-    { "weekStart": "2026-09-28", "counts": { "pm": 0, "sponsor": 1, "other": 1 } }
+    { "weekStart": "2026-09-21", "counts": { "pm": 2, "congo": 0, "acquisition": 1, "data_cell": 0, "comops": 0, "wit": 0, "pa": 0, "pd": 0, "sponsor": 0, "other": 0 } },
+    { "weekStart": "2026-09-28", "counts": { "pm": 0, "congo": 0, "acquisition": 0, "data_cell": 1, "comops": 1, "wit": 0, "pa": 0, "pd": 0, "sponsor": 0, "other": 0 } }
   ]
 }
 ```
@@ -451,7 +451,7 @@ Used by: the Responses page, where every param comes from its toolbar, chips and
 
 | Param | Values |
 |---|---|
-| `group` | `pm`, `sponsor` or `other` (the group chips) |
+| `group` | a respondent group (the group chips; only groups with responses get a chip) |
 | `vendorId` | One vendor (the Vendor dropdown) |
 | `surveyId` | One survey (from a survey card's "View responses" link) |
 | `status` | `analyzed` (read by AI) or `pending` (waiting for AI) |
@@ -466,7 +466,7 @@ Each item is the response shape with `mentions` (same as the vendor responses en
   "items": [ { "id": "rsp_8", "…": "…", "mentions": [{ "feature": { "id": "ftr_13", "name": "Bulk edit" }, "kind": "want" }] } ],
   "total": 8,
   "facets": {
-    "group": { "pm": 4, "sponsor": 2, "other": 2 },
+    "group": { "pm": 4, "congo": 0, "acquisition": 2, "data_cell": 1, "comops": 1, "wit": 0, "pa": 0, "pd": 0, "sponsor": 0, "other": 0 },
     "status": { "analyzed": 8, "pending": 0 }
   }
 }
@@ -521,7 +521,7 @@ Used by: the Surveys page (one card per survey) and the Responses page (the surv
       "analyzedCount": 8,
       "vendorCount": 3,
       "lastResponseAt": "2026-10-14T12:00:00.000Z",
-      "groups": { "pm": 4, "sponsor": 2, "other": 2 }
+      "groups": { "pm": 4, "congo": 0, "acquisition": 2, "data_cell": 1, "comops": 1, "wit": 0, "pa": 0, "pd": 0, "sponsor": 0, "other": 0 }
     }
   ],
   "total": 1
@@ -539,7 +539,7 @@ This is the one view that draws every response, feature and vendor at once, so i
 - `links` has one entry per mention.
 - `manual` has every manual feedback entry (same shape as `FeedbackEntry`, plus `featureId`). The map draws them from one **Admins** node in the responses row, and links that node to every manual feature (`features[].source` is `manual`) too, so features an admin added don't float on their own.
 - Features with no links, no manual entries, no vendors and `source: "survey"` aren't drawn.
-- Filters: yes. They filter responses and therefore links, and manual entries by `createdAt` and group. Features and vendors are always the whole project.
+- Filters: yes. They filter responses and therefore links, and manual entries by `createdAt` and group. With `group`, `features` is only the features that group mentioned or an admin added feedback for on their behalf (not every feature a vendor offers). Vendors are always the whole project.
 ```json
 {
   "responses": [

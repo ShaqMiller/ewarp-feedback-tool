@@ -1,14 +1,13 @@
 "use client";
 
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import type { Group, ProjectGraph, SurveyResponse } from "@/lib/api/types";
+import type { ProjectGraph, SurveyResponse } from "@/lib/api/types";
+import { GROUP_BG as GROUP_DOT, GROUP_SHORT } from "@/components/ui/groups";
 import { cn, formatDate } from "@/lib/format";
 import { SIZES } from "./layout";
 
 type NodeState = { selected: boolean; dimmed: boolean };
 
-const GROUP_SHORT: Record<Group, string> = { pm: "PM", sponsor: "Sponsor", other: "Other" };
-const GROUP_DOT: Record<Group, string> = { pm: "bg-group-pm", sponsor: "bg-group-sponsor", other: "bg-group-other" };
 
 // Edges need handles to attach to, but they aren't interactive here.
 const hidden = { opacity: 0, pointerEvents: "none" as const, border: 0, minWidth: 0, minHeight: 0 };

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
-import { GROUP_LABELS, type Group } from "@/lib/api/types";
+import { GROUP_LABELS, GROUPS, type Group } from "@/lib/api/types";
+import { groupsWithData, isGroup } from "@/components/ui/groups";
 import { AsyncSlot } from "@/components/ui/AsyncSlot";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { EmptyState } from "@/components/ui/primitives";
 import { ResponseCard, ResponseListSkeleton } from "@/components/responses/ResponseCard";
 
 type Props = PageProps<"/projects/[projectId]/vendors/[vendorId]/responses">;
-
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { projectId, vendorId } = await params;
@@ -41,18 +40,19 @@ async function ResponseList({ projectId, vendorId, group }: { projectId: string;
 export default async function VendorResponsesPage({ params, searchParams }: Props) {
   const { projectId, vendorId } = await params;
   const raw = (await searchParams).group;
-  const group = GROUPS.find((g) => g === raw);
+  const group = isGroup(raw) ? raw : undefined;
   // Unfiltered list for the chip counts; the same request the overview makes, so it's cached.
   const { items: all } = await api.listVendorResponses(projectId, vendorId);
   const base = `/projects/${projectId}/vendors/${vendorId}/responses`;
+  const counts = Object.fromEntries(GROUPS.map((g) => [g, all.filter((r) => r.group === g).length]));
 
   const chips = [
     { label: "All", href: base, active: !group, count: all.length },
-    ...GROUPS.map((g) => ({
+    ...groupsWithData(counts, group).map((g) => ({
       label: GROUP_LABELS[g],
       href: `${base}?group=${g}`,
       active: group === g,
-      count: all.filter((r) => r.group === g).length,
+      count: counts[g],
     })),
   ];
 
