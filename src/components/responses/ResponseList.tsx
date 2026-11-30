@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { GROUP_LABELS, type Group } from "@/lib/api/types";
+import { GROUP_LABELS, GROUPS } from "@/lib/api/types";
+import { countOf, groupsWithData } from "@/components/ui/groups";
 import { cn } from "@/lib/format";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { EmptyState, Skeleton } from "@/components/ui/primitives";
 import { ResponseCard } from "./ResponseCard";
 import { PAGE_SIZE, responsesHref, type ResponsePageQuery } from "./query";
-
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
 
 function PageLink({ href, disabled, children }: { href: string; disabled: boolean; children: React.ReactNode }) {
   const className = "inline-flex h-[30px] items-center gap-1 rounded-[7px] border border-line bg-surface px-3 text-[12.5px] font-medium";
@@ -40,18 +39,18 @@ export async function ResponseList({ projectId, query }: { projectId: string; qu
     offset: (query.page - 1) * PAGE_SIZE,
     includeExcluded: query.includeExcluded || undefined,
   });
-  const groupTotal = GROUPS.reduce((n, g) => n + facets.group[g], 0);
+  const groupTotal = GROUPS.reduce((n, g) => n + countOf(facets.group, g), 0);
   const first = (query.page - 1) * PAGE_SIZE + 1;
   const last = first + items.length - 1;
   const filtered = Boolean(query.group || query.vendor || query.survey || query.status || query.q || query.includeExcluded);
 
   const chips = [
     { label: "All groups", href: responsesHref(base, query, { group: undefined }), active: !query.group, count: groupTotal },
-    ...GROUPS.map((g) => ({
+    ...groupsWithData(facets.group, query.group).map((g) => ({
       label: GROUP_LABELS[g],
       href: responsesHref(base, query, { group: g }),
       active: query.group === g,
-      count: facets.group[g],
+      count: countOf(facets.group, g),
     })),
   ];
 

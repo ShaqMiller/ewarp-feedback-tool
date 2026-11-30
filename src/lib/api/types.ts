@@ -5,7 +5,25 @@
 
 export type Id = string;
 
-export type Group = "pm" | "sponsor" | "other";
+// The respondent's role, from the survey's "What is your primary role at DIU?" question. Sponsor's team and
+// Other don't come from the survey: sponsor is for feedback an admin adds by hand, other is an answer we don't know.
+export type Group = "pm" | "congo" | "acquisition" | "data_cell" | "comops" | "wit" | "pa" | "pd" | "sponsor" | "other";
+
+// In the survey's order. Use this list wherever groups are shown so they always line up.
+export const GROUPS: Group[] = ["pm", "congo", "acquisition", "data_cell", "comops", "wit", "pa", "pd", "sponsor", "other"];
+
+export const GROUP_LABELS: Record<Group, string> = {
+  pm: "Project Manager",
+  congo: "CONGO",
+  acquisition: "Acquisitions",
+  data_cell: "Data Cell",
+  comops: "CommOps",
+  wit: "WIT",
+  pa: "Portfolio Analyst",
+  pd: "Portfolio Director",
+  sponsor: "Sponsor's team",
+  other: "Other",
+};
 export type Sentiment = "like" | "dislike" | "want";
 
 // How many of the project's vendors offer a feature.
@@ -56,24 +74,10 @@ export type UserCreate = { email: string; name: string; password: string; role: 
 // PATCH /users/:userId (admin, body). Send only what changes.
 export type UserUpdate = { name?: string; role?: Role; password?: string };
 
-// The respondent groups surveys record (a person's role), each with its own weight in vendor scores.
-// Filters and charts still use the three broad Groups above; pm and sponsor are the same in both.
-export type RespondentGroup = "pm" | "pd" | "pa" | "congo" | "acquisition" | "data_cell" | "comops" | "wit" | "sponsor" | "other";
-
-export const RESPONDENT_GROUP_LABELS: Record<RespondentGroup, string> = {
-  pm: "Project Manager",
-  pd: "Portfolio Director",
-  pa: "Portfolio Analyst",
-  congo: "Congressional",
-  acquisition: "Acquisition",
-  data_cell: "Data Cell",
-  comops: "ComOps",
-  wit: "Warfighter",
-  sponsor: "Sponsor's team",
-  other: "Other",
-};
-
-export const RESPONDENT_GROUPS = Object.keys(RESPONDENT_GROUP_LABELS) as RespondentGroup[];
+// Same thing as Group; kept as a name for weights and manual feedback.
+export type RespondentGroup = Group;
+export const RESPONDENT_GROUP_LABELS = GROUP_LABELS;
+export const RESPONDENT_GROUPS = GROUPS;
 
 // GET /projects
 export type ProjectListItem = {
@@ -123,7 +127,7 @@ export type ProjectSummary = {
 export type ResponsesByWeek = {
   weeks: {
     weekStart: string; // Monday, ISO date
-    counts: Record<Group, number>;
+    counts: Partial<Record<Group, number>>;
   }[];
 };
 
@@ -336,7 +340,7 @@ export type ResponseExclusion = {
 export type ResponseListItem = ResponseWithMentions & ResponseExclusion;
 export type ResponseList = List<ResponseListItem> & {
   // Counts for the filter chips, after every filter except the one being counted.
-  facets: { group: Record<Group, number>; status: Record<ResponseStatus, number> };
+  facets: { group: Partial<Record<Group, number>>; status: Record<ResponseStatus, number> };
 };
 
 // GET /projects/:projectId/responses/:responseId
@@ -369,7 +373,7 @@ export type Survey = {
   analyzedCount: number; // responses AI has read
   vendorCount: number; // vendors the responses are about
   lastResponseAt: string | null;
-  groups: Record<Group, number>;
+  groups: Partial<Record<Group, number>>;
 };
 
 // GET /projects/:projectId/graph
@@ -404,8 +408,3 @@ export type ActivityEvent =
       feature: { id: Id; name: string };
     };
 
-export const GROUP_LABELS: Record<Group, string> = {
-  pm: "Program Manager",
-  sponsor: "Sponsor's team",
-  other: "Other group",
-};

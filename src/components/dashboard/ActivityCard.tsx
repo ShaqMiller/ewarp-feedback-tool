@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
-import type { ActivityEvent, Group } from "@/lib/api/types";
+import { GROUP_LABELS, type ActivityEvent } from "@/lib/api/types";
+import { GROUP_BG } from "@/components/ui/groups";
 import { formatDate, plural } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, Skeleton } from "@/components/ui/primitives";
@@ -7,19 +8,13 @@ import { EmptyState, Skeleton } from "@/components/ui/primitives";
 const TITLE = "Recent activity";
 const LIMIT = 3;
 
-const FROM_GROUP: Record<Group, string> = {
-  pm: "a Program Manager",
-  sponsor: "the sponsor's team",
-  other: "another group",
-};
-const GROUP_DOT: Record<Group, string> = { pm: "bg-group-pm", sponsor: "bg-group-sponsor", other: "bg-group-other" };
 
 function describe(e: ActivityEvent): { dot: string; title: string; detail: string } {
   switch (e.type) {
     case "response.submitted":
       return {
-        dot: GROUP_DOT[e.response.group],
-        title: `New response from ${FROM_GROUP[e.response.group]}`,
+        dot: GROUP_BG[e.response.group] ?? GROUP_BG.other,
+        title: `New response from ${GROUP_LABELS[e.response.group] ?? GROUP_LABELS.other}`,
         detail: `${e.response.vendor.name} · ${formatDate(e.occurredAt)}`,
       };
     case "features.linked":

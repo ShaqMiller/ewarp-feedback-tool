@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { GROUP_LABELS, type Group, type Sentiment } from "@/lib/api/types";
+import { GROUP_LABELS, type Sentiment } from "@/lib/api/types";
+import { GROUP_SHORT } from "@/components/ui/groups";
 import { cn, formatDate, plural } from "@/lib/format";
 import { Card, CardLink, CardMeta, CardSkeleton } from "@/components/ui/Card";
 import { CheckIcon, MinusIcon } from "@/components/ui/icons";
@@ -18,7 +19,6 @@ const KIND_STROKE: Record<Sentiment, { color: string; dash?: string }> = {
   dislike: { color: "var(--color-dislike)", dash: "5 4" },
   want: { color: "var(--color-want)", dash: "1 4" },
 };
-const GROUP_SHORT: Record<Group, string> = { pm: "PM", sponsor: "Sponsor", other: "Other" };
 
 // ---- Summary: GET /features/:featureId/summary ----
 
