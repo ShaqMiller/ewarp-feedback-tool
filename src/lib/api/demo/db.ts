@@ -130,8 +130,8 @@ const responseSeed: Record<Id, { surveyId: Id; rows: ResponseSeed[] }> = {
       { id: "rsp_2", group: "pm", vendorId: "vnd_2", daysAgo: 19, likes: "Search finds old documents quickly.", dislikes: "Notifications are noisy.", wants: "Shared comments on documents.", mentions: [["ftr_4", "like"], ["ftr_5", "dislike"], ["ftr_17", "want"]] },
       { id: "rsp_3", group: "sponsor", vendorId: "vnd_1", daysAgo: 18, likes: "Good permission controls.", dislikes: "The mobile view is hard to use.", wants: "Single sign-on with our existing accounts.", mentions: [["ftr_3", "like"], ["ftr_7", "dislike"], ["ftr_6", "want"]] },
       { id: "rsp_4", group: "sponsor", vendorId: "vnd_3", daysAgo: 14, likes: "Support answers fast.", dislikes: "Pricing is unclear.", wants: "A clear audit log of who changed what.", mentions: [["ftr_12", "want"]] },
-      { id: "rsp_5", group: "other", vendorId: "vnd_2", daysAgo: 12, likes: "Templates save a lot of time.", dislikes: "Hard to find older versions.", wants: "Version history with a compare view.", mentions: [["ftr_8", "like"], ["ftr_9", "want"]] },
-      { id: "rsp_6", group: "other", vendorId: "vnd_3", daysAgo: 8, likes: "Works well offline.", dislikes: "Syncing is slow on large files.", wants: "Notifications only for things I own.", mentions: [["ftr_10", "like"], ["ftr_11", "dislike"], ["ftr_5", "want"]] },
+      { id: "rsp_5", group: "pa", vendorId: "vnd_2", daysAgo: 12, likes: "Templates save a lot of time.", dislikes: "Hard to find older versions.", wants: "Version history with a compare view.", mentions: [["ftr_8", "like"], ["ftr_9", "want"]] },
+      { id: "rsp_6", group: "data_cell", vendorId: "vnd_3", daysAgo: 8, likes: "Works well offline.", dislikes: "Syncing is slow on large files.", wants: "Notifications only for things I own.", mentions: [["ftr_10", "like"], ["ftr_11", "dislike"], ["ftr_5", "want"]] },
       { id: "rsp_7", group: "pm", vendorId: "vnd_3", daysAgo: 5, raw: {
           Timestamp: "11/5/2026 9:41:12",
           "Full name": "Jordan Lee",
@@ -163,7 +163,7 @@ const responseSeed: Record<Id, { surveyId: Id; rows: ResponseSeed[] }> = {
     rows: [
       { id: "rsp_9", group: "pm", vendorId: "vnd_6", daysAgo: 10, likes: "The course catalog is well organized.", dislikes: "Hard to see who is about to expire.", wants: "Reminders before a certificate expires.", mentions: [["ftr_18", "like"], ["ftr_19", "dislike"], ["ftr_20", "want"]] },
       { id: "rsp_10", group: "sponsor", vendorId: "vnd_7", daysAgo: 6, likes: "Compliance reports are audit-ready.", dislikes: "Finding a course takes too long.", wants: "Expiry reminders by email.", mentions: [["ftr_21", "like"], ["ftr_18", "dislike"], ["ftr_20", "want"]] },
-      { id: "rsp_11", group: "other", vendorId: "vnd_6", daysAgo: 0.5, analyzed: false, likes: "Quick to log a completed course.", dislikes: "No mobile app.", wants: "Bulk import from our old spreadsheet.", mentions: [] },
+      { id: "rsp_11", group: "acquisition", vendorId: "vnd_6", daysAgo: 0.5, analyzed: false, likes: "Quick to log a completed course.", dislikes: "No mobile app.", wants: "Bulk import from our old spreadsheet.", mentions: [] },
     ],
   },
 };

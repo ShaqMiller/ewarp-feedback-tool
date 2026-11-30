@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { api, orNotFound } from "@/lib/api";
 import { GROUP_LABELS, type Group } from "@/lib/api/types";
+import { groupsWithData, isGroup } from "@/components/ui/groups";
 import { plural } from "@/lib/format";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { EmptyState } from "@/components/ui/primitives";
@@ -9,19 +10,22 @@ import { RelationshipMap } from "@/components/map/RelationshipMap";
 
 export const metadata: Metadata = { title: "Relationship map" };
 
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
-
 // Uses GET /projects/:projectId/graph?group=
 export default async function MapPage({ params, searchParams }: PageProps<"/projects/[projectId]/map">) {
   const { projectId } = await params;
   const sp = await searchParams;
-  const group = GROUPS.find((g) => g === sp.group);
+  const group = isGroup(sp.group) ? sp.group : undefined;
   const focus = typeof sp.focus === "string" ? sp.focus : undefined;
 
-  const [project, graph] = await Promise.all([
+  const [project, graph, everyone] = await Promise.all([
     orNotFound(api.getProject(projectId)),
     orNotFound(api.getGraph(projectId, group ? { group } : undefined)),
+    group ? orNotFound(api.getGraph(projectId)) : null,
   ]);
+  // Chips for the groups that said something: responses, plus feedback admins added by hand.
+  const counts: Partial<Record<Group, number>> = {};
+  for (const r of (everyone ?? graph).responses) counts[r.group] = (counts[r.group] ?? 0) + 1;
+  for (const e of (everyone ?? graph).manual ?? []) counts[e.group] = (counts[e.group] ?? 0) + 1;
 
   const base = `/projects/${projectId}/map`;
   const href = (g?: Group) => {
@@ -32,7 +36,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/proj
   };
   const chips = [
     { label: "All groups", href: href(), active: !group },
-    ...GROUPS.map((g) => ({ label: GROUP_LABELS[g], href: href(g), active: group === g })),
+    ...groupsWithData(counts, group).map((g) => ({ label: GROUP_LABELS[g], href: href(g), active: group === g })),
   ];
   const empty = graph.responses.length === 0 && graph.features.length === 0;
 

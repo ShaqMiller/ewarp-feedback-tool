@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: eWARP Feedback API
-  version: 1.6.0
+  version: 1.7.0
   description: |
     The contract between the eWARP front end and its backend.
 
@@ -700,7 +700,14 @@ components:
   schemas:
     Id: { type: string, minLength: 1, description: "Opaque ID. UUIDs, numeric strings or prefixed IDs all work." }
     DateTime: { type: string, format: date-time }
-    Group: { type: string, enum: [pm, sponsor, other], description: "pm = Program Manager, sponsor = Sponsor's team, other = Other group" }
+    Group:
+      type: string
+      enum: [pm, congo, acquisition, data_cell, comops, wit, pa, pd, sponsor, other]
+      description: >-
+        The respondent's role, from the survey's "What is your primary role at DIU?": pm = Project Manager, congo = CONGO,
+        acquisition = Acquisitions, data_cell = Data Cell, comops = CommOps, wit = WIT, pa = Portfolio Analyst,
+        pd = Portfolio Director. sponsor = Sponsor's team (feedback admins add by hand); other = a role we don't recognise.
+        Older responses saved before roles may still come back as pm, sponsor or other.
     Sentiment: { type: string, enum: [like, dislike, want] }
     Coverage: { type: string, enum: [all, some, none], description: "all: every project vendor offers it. none: no vendor does (a gap). some: anything in between." }
     ResponseStatus: { type: string, enum: [analyzed, pending], description: "pending = AI hasn't read the response yet" }
@@ -731,19 +738,12 @@ components:
 
     GroupCounts:
       type: object
-      required: [pm, sponsor, other]
-      properties:
-        pm: { $ref: "#/components/schemas/Count" }
-        sponsor: { $ref: "#/components/schemas/Count" }
-        other: { $ref: "#/components/schemas/Count" }
+      description: A count for every Group (0 when none).
+      propertyNames: { $ref: "#/components/schemas/Group" }
+      additionalProperties: { $ref: "#/components/schemas/Count" }
 
     Role: { type: string, enum: [admin, viewer], description: "admin = can change things; viewer = read only" }
-    RespondentGroup:
-      type: string
-      enum: [pm, pd, pa, congo, acquisition, data_cell, comops, wit, sponsor, other]
-      description: |
-        The respondent's role, each with its own weight in scores. Filters still use the three broad Groups:
-        pm and sponsor map to themselves, everything else to "other".
+    RespondentGroup: { $ref: "#/components/schemas/Group" }
     FeatureSource: { type: string, enum: [survey, manual], description: "survey = found by AI in survey answers; manual = added by an admin" }
     Weight: { type: number, minimum: 0, maximum: 10, description: "1 = normal, 2 = counts double, 0 = left out of scores" }
 

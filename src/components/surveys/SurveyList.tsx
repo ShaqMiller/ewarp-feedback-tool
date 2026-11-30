@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { GROUP_LABELS, type Group, type Survey } from "@/lib/api/types";
+import { GROUP_LABELS, GROUPS, type Survey } from "@/lib/api/types";
+import { countOf, GROUP_BG, groupsWithData } from "@/components/ui/groups";
 import { cn, formatDate, plural } from "@/lib/format";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { EmptyState, Pill, Skeleton } from "@/components/ui/primitives";
 
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
-const GROUP_BG: Record<Group, string> = { pm: "bg-group-pm", sponsor: "bg-group-sponsor", other: "bg-group-other" };
 const SOURCE_LABEL: Record<Survey["source"], string> = { google_forms: "Google Forms" };
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -65,18 +64,18 @@ function SurveyCard({ survey, projectId }: { survey: Survey; projectId: string }
             <p className="mb-1.5 text-xs text-muted">Who responded</p>
             <div
               role="img"
-              aria-label={GROUPS.map((g) => `${GROUP_LABELS[g]}: ${survey.groups[g]}`).join(", ")}
+              aria-label={groupsWithData(survey.groups).map((g) => `${GROUP_LABELS[g]}: ${countOf(survey.groups, g)}`).join(", ")}
               className="flex h-2 gap-0.5 overflow-hidden rounded-[4px]"
             >
-              {GROUPS.filter((g) => survey.groups[g] > 0).map((g) => (
-                <span key={g} className={GROUP_BG[g]} style={{ flexGrow: survey.groups[g] }} />
+              {GROUPS.filter((g) => countOf(survey.groups, g) > 0).map((g) => (
+                <span key={g} className={GROUP_BG[g]} style={{ flexGrow: countOf(survey.groups, g) }} />
               ))}
             </div>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden="true">
-              {GROUPS.map((g) => (
+              {groupsWithData(survey.groups).map((g) => (
                 <li key={g} className="flex items-center gap-1.5">
                   <span className={cn("size-[7px] rounded-full", GROUP_BG[g])} />
-                  {GROUP_LABELS[g]} <span className="font-semibold text-ink tabular-nums">{survey.groups[g]}</span>
+                  {GROUP_LABELS[g]} <span className="font-semibold text-ink tabular-nums">{countOf(survey.groups, g)}</span>
                 </li>
               ))}
             </ul>

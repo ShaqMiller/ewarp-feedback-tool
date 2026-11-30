@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { api } from "@/lib/api";
 import { GROUP_LABELS, type Group, type Sentiment, type Vendor } from "@/lib/api/types";
+import { countOf, GROUP_BG, groupsWithData } from "@/components/ui/groups";
 import { cn, formatDate, plural } from "@/lib/format";
 import { Card, CardLink, CardMeta, CardSkeleton } from "@/components/ui/Card";
 import { CheckIcon, MinusIcon } from "@/components/ui/icons";
@@ -175,13 +176,11 @@ export const OfferedFeaturesSkeleton = () => <CardSkeleton title="Features offer
 
 // ---- Who responded: GET /vendors/:vendorId/responses (same request as the feedback card) ----
 
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
-const GROUP_BG: Record<Group, string> = { pm: "bg-group-pm", sponsor: "bg-group-sponsor", other: "bg-group-other" };
-
 export async function RespondentsCard({ projectId, vendorId }: Props) {
   const { items, total } = await api.listVendorResponses(projectId, vendorId);
-  const counts: Record<Group, number> = { pm: 0, sponsor: 0, other: 0 };
-  for (const r of items) counts[r.group] += 1;
+  const counts: Partial<Record<Group, number>> = {};
+  for (const r of items) counts[r.group] = (counts[r.group] ?? 0) + 1;
+  const shown = groupsWithData(counts);
 
   return (
     <Card title="Who responded" action={<CardMeta>{plural(total, "response")}</CardMeta>}>
@@ -191,19 +190,19 @@ export async function RespondentsCard({ projectId, vendorId }: Props) {
         <>
           <div
             role="img"
-            aria-label={GROUPS.map((g) => `${GROUP_LABELS[g]}: ${counts[g]}`).join(", ")}
+            aria-label={shown.map((g) => `${GROUP_LABELS[g]}: ${countOf(counts, g)}`).join(", ")}
             className="flex h-2.5 gap-0.5 overflow-hidden rounded-[4px]"
           >
-            {GROUPS.filter((g) => counts[g] > 0).map((g) => (
-              <span key={g} className={GROUP_BG[g]} style={{ flexGrow: counts[g] }} />
+            {shown.map((g) => (
+              <span key={g} className={GROUP_BG[g]} style={{ flexGrow: countOf(counts, g) }} />
             ))}
           </div>
           <ul className="mt-3 grid gap-1.5 text-xs">
-            {GROUPS.map((g) => (
+            {shown.map((g) => (
               <li key={g} className="flex items-center gap-2">
                 <span className={cn("size-[7px] rounded-full", GROUP_BG[g])} />
                 {GROUP_LABELS[g]}
-                <span className="ml-auto font-semibold tabular-nums">{counts[g]}</span>
+                <span className="ml-auto font-semibold tabular-nums">{countOf(counts, g)}</span>
               </li>
             ))}
           </ul>

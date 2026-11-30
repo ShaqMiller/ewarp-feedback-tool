@@ -1,20 +1,19 @@
 import { api } from "@/lib/api";
-import { GROUP_LABELS, type Group } from "@/lib/api/types";
+import { GROUP_LABELS, GROUPS, type Group } from "@/lib/api/types";
+import { countOf, GROUP_BG } from "@/components/ui/groups";
 import { formatDate, formatWeek } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, Skeleton } from "@/components/ui/primitives";
 
 const TITLE = "Responses by week";
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
-const GROUP_BG: Record<Group, string> = { pm: "bg-group-pm", sponsor: "bg-group-sponsor", other: "bg-group-other" };
 
-function Legend({ className = "hidden justify-end sm:flex" }: { className?: string }) {
+function Legend({ groups, className = "hidden justify-end sm:flex" }: { groups: Group[]; className?: string }) {
   return (
     <ul className={`flex-wrap gap-x-3.5 gap-y-1 text-xs font-normal text-muted ${className}`}>
-      {GROUPS.map((g) => (
+      {groups.map((g) => (
         <li key={g} className="flex items-center gap-1.5">
           <span className={`size-[7px] rounded-full ${GROUP_BG[g]}`} />
-          {g === "other" ? "Other" : GROUP_LABELS[g]}
+          {GROUP_LABELS[g]}
         </li>
       ))}
     </ul>
@@ -30,12 +29,14 @@ function ticksFor(max: number) {
 // Uses GET /projects/:projectId/analytics/responses-by-week
 export async function ResponsesByWeekCard({ projectId }: { projectId: string }) {
   const { weeks } = await api.getResponsesByWeek(projectId, { weeks: 6 });
-  const totals = weeks.map((w) => GROUPS.reduce((sum, g) => sum + w.counts[g], 0));
+  const totals = weeks.map((w) => GROUPS.reduce((sum, g) => sum + countOf(w.counts, g), 0));
+  // Only the groups that responded in these weeks get a legend entry.
+  const shown = GROUPS.filter((g) => weeks.some((w) => countOf(w.counts, g) > 0));
   const ticks = ticksFor(Math.max(...totals));
   const top = ticks.at(-1)!;
 
   return (
-    <Card title={TITLE} action={<Legend />}>
+    <Card title={TITLE} action={<Legend groups={shown} />}>
       {totals.every((t) => t === 0) ? (
         <EmptyState title="No responses in the last 6 weeks">Weekly counts appear here as the survey collects responses.</EmptyState>
       ) : (
@@ -53,12 +54,12 @@ export async function ResponsesByWeekCard({ projectId }: { projectId: string }) 
             <div className="absolute inset-0 flex items-end justify-around gap-2 px-1">
               {weeks.map((w, i) => (
                 <div key={w.weekStart} className="flex h-full w-full max-w-[72px] flex-col-reverse">
-                  {GROUPS.filter((g) => w.counts[g] > 0).map((g) => (
+                  {GROUPS.filter((g) => countOf(w.counts, g) > 0).map((g) => (
                     <div
                       key={g}
                       className={`rounded-[3px] border-t-2 border-surface first:border-t-0 ${GROUP_BG[g]}`}
-                      style={{ height: `${(w.counts[g] / top) * 100}%` }}
-                      title={`${GROUP_LABELS[g]}: ${w.counts[g]}`}
+                      style={{ height: `${(countOf(w.counts, g) / top) * 100}%` }}
+                      title={`${GROUP_LABELS[g]}: ${countOf(w.counts, g)}`}
                     />
                   ))}
                   {totals[i] === 0 && <div className="h-px" />}
@@ -74,7 +75,7 @@ export async function ResponsesByWeekCard({ projectId }: { projectId: string }) 
               </span>
             ))}
           </div>
-          <Legend className="mt-3 flex sm:hidden" />
+          <Legend groups={shown} className="mt-3 flex sm:hidden" />
           {/* Tables ignore sr-only's 1px width, so the wrapper does the hiding. */}
           <div className="sr-only">
             <table>
@@ -82,7 +83,7 @@ export async function ResponsesByWeekCard({ projectId }: { projectId: string }) 
               <thead>
                 <tr>
                   <th>Week of</th>
-                  {GROUPS.map((g) => (
+                  {shown.map((g) => (
                     <th key={g}>{GROUP_LABELS[g]}</th>
                   ))}
                 </tr>
@@ -91,8 +92,8 @@ export async function ResponsesByWeekCard({ projectId }: { projectId: string }) 
                 {weeks.map((w) => (
                   <tr key={w.weekStart}>
                     <td>{formatWeek(w.weekStart)}</td>
-                    {GROUPS.map((g) => (
-                      <td key={g}>{w.counts[g]}</td>
+                    {shown.map((g) => (
+                      <td key={g}>{countOf(w.counts, g)}</td>
                     ))}
                   </tr>
                 ))}
@@ -107,7 +108,7 @@ export async function ResponsesByWeekCard({ projectId }: { projectId: string }) 
 
 export function ResponsesByWeekSkeleton() {
   return (
-    <Card title={TITLE} action={<Legend />}>
+    <Card title={TITLE}>
       <Skeleton className="h-[172px]" />
     </Card>
   );

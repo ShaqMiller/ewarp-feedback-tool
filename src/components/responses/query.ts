@@ -1,9 +1,9 @@
 import type { Group, ResponseSort, ResponseStatus } from "@/lib/api/types";
+import { isGroup } from "@/components/ui/groups";
 
 // The Responses page keeps its filters in the URL (?group=pm&vendor=vnd_2&status=pending&q=sync&page=2).
 
 export const PAGE_SIZE = 10;
-const GROUPS: Group[] = ["pm", "sponsor", "other"];
 
 export const STATUS_OPTIONS = [
   { value: "all", label: "All" },
@@ -33,7 +33,7 @@ export function parseResponseQuery(sp: Record<string, string | string[] | undefi
   const status = first(sp.status);
   const page = Number(first(sp.page));
   return {
-    group: GROUPS.find((g) => g === group),
+    group: isGroup(group) ? group : undefined,
     vendor: first(sp.vendor) || undefined,
     survey: first(sp.survey) || undefined,
     status: status === "analyzed" || status === "pending" ? status : undefined,
