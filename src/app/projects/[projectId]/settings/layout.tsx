@@ -25,6 +25,7 @@ export default async function SettingsLayout({ children, params }: LayoutProps<"
               tabs={[
                 { segment: "vendors", label: "Vendors" },
                 { segment: "weights", label: "Weights" },
+                { segment: "submitted", label: "Submitted" },
                 { segment: "users", label: "Users" },
                 { segment: "data", label: "Data source" },
                 { segment: "reset", label: "Reset" },

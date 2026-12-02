@@ -33,7 +33,7 @@ import {
   type ResponseUpdate,
 } from "../types";
 import * as db from "./db";
-import { otherAnswersOf, sectionsOf } from "./answers";
+import { otherAnswersOf, respondentNameOf, sectionsOf } from "./answers";
 
 const LATENCY = Number(process.env.DEMO_API_LATENCY_MS ?? 0);
 const sleep = () => (LATENCY > 0 ? new Promise((r) => setTimeout(r, LATENCY)) : Promise.resolve());
@@ -74,6 +74,18 @@ function responseOr404(projectId: Id, responseId: Id) {
   const response = db.responses.find((r) => r.id === responseId && r.projectId === projectId);
   if (!response) throw new ApiError(404, `Response ${responseId} not found in project ${projectId}`);
   return response;
+}
+
+// Who submitted a demo response: its "Full Name" answer, else a made-up name that stays the same for that response.
+// Like the backend, only admins get it (demoApiFor strips it for viewers).
+const DEMO_NAMES = ["Alex Rivera", "Jordan Lee", "Sam Patel", "Taylor Brooks", "Morgan Chen", "Casey Nguyen", "Riley Ortiz",
+  "Jamie Fischer", "Avery Shah", "Drew Kowalski", "Quinn Murphy", "Reese Tanaka", "Parker Hale", "Rowan Diaz"];
+function respondentNameFor(r: db.ResponseRow): string {
+  const fromForm = r.raw ? respondentNameOf(r.raw) : null;
+  if (fromForm) return fromForm;
+  let h = 0;
+  for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return DEMO_NAMES[h % DEMO_NAMES.length];
 }
 
 function exclusionOf(r: db.ResponseRow): ResponseExclusion {
@@ -952,7 +964,7 @@ export const demoApi: DemoApi = {
       .filter((r) => (!group || r.group === group) && (!status || statusOf(r) === status))
       .sort((a, b) => (sort === "oldest" ? a.submittedAt.localeCompare(b.submittedAt) : b.submittedAt.localeCompare(a.submittedAt)));
     const page = matches.slice(offset, limit ? offset + limit : undefined);
-    return { items: page.map((r) => ({ ...withMentions(r), ...exclusionOf(r) })), total: matches.length, facets };
+    return { items: page.map((r) => ({ ...withMentions(r), ...exclusionOf(r), respondentName: respondentNameFor(r) })), total: matches.length, facets };
   },
 
   async getResponse(projectId, responseId, { includeExcluded = false } = {}) {
@@ -969,6 +981,7 @@ export const demoApi: DemoApi = {
       mentions: mentions.map((m) => ({ ...m, coverage: coverageOf(m.feature.id, vendorIds) })),
       rereadQueued: isQueued(r.id),
       ...exclusionOf(r),
+      respondentName: respondentNameFor(r),
       answers: r.raw ? otherAnswersOf(r.raw) : [],
       sections: r.raw ? sectionsOf(r.raw, [r.likes, r.dislikes, r.wants]) : [],
     };
@@ -1144,6 +1157,13 @@ const ADMIN_ONLY = new Set<string>([
   "updateResponse",
 ]);
 
+// A response as a viewer gets it: everything but who submitted it.
+function withoutName<T extends { respondentName?: string | null }>(r: T): T {
+  const copy = { ...r };
+  delete copy.respondentName;
+  return copy;
+}
+
 export function demoApiFor(token: string | undefined): FeedbackApi {
   // The user's current row when this instance has it (so role changes apply), else what the token says.
   const signedIn = (): CurrentUser => {
@@ -1177,5 +1197,16 @@ export function demoApiFor(token: string | undefined): FeedbackApi {
     addFeatureFeedback: async (projectId, featureId, body) =>
       demoApi.addFeatureFeedback(projectId, featureId, body, allowed("addFeatureFeedback").id),
     deleteUser: async (userId) => demoApi.deleteUser(userId, allowed("deleteUser").id),
+    // Names are for admins only, as on the backend: a viewer gets the same responses without them.
+    listResponses: async (projectId, query) => {
+      const admin = allowed("listResponses").role === "admin";
+      const list = await demoApi.listResponses(projectId, query);
+      return admin ? list : { ...list, items: list.items.map(withoutName) };
+    },
+    getResponse: async (projectId, responseId, query) => {
+      const admin = allowed("getResponse").role === "admin";
+      const r = await demoApi.getResponse(projectId, responseId, query);
+      return admin ? r : withoutName(r);
+    },
   };
 }

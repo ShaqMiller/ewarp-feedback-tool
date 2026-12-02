@@ -35,6 +35,8 @@ export default async function ResponsePage({ params }: Props) {
   const counted = response.includedInAnalysis !== false; // older backends don't send it
   const admin = me.role === "admin";
   const details = [
+    // Admins only: the backend sends the name only to admins.
+    ...(response.respondentName ? [{ label: "Submitted by", value: response.respondentName }] : []),
     { label: "Vendor", value: <Link href={`/projects/${projectId}/vendors/${response.vendor.id}`} className="font-medium hover:underline">{response.vendor.name}</Link> },
     { label: "Group", value: GROUP_LABELS[response.group] },
     { label: "Submitted", value: formatDate(response.submittedAt) },
@@ -59,7 +61,7 @@ export default async function ResponsePage({ params }: Props) {
       />
       <main className="flex flex-col gap-5 px-4 py-5 sm:px-6 sm:py-[22px]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Response from {GROUP_LABELS[response.group]}</h1>
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Response from {response.respondentName ?? GROUP_LABELS[response.group]}</h1>
           {!counted && <Pill tone="gap">Excluded from analysis</Pill>}
           {response.rereadQueued ? (
             <Pill tone="accent">In queue for AI</Pill>

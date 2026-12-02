@@ -53,6 +53,12 @@ export function ResponseCard({
         ) : (
           <span className="font-semibold text-ink">{GROUP_LABELS[response.group]}</span>
         )}
+        {response.respondentName && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="text-ink">{response.respondentName}</span>
+          </>
+        )}
         <span aria-hidden="true">·</span>
         {showVendor && (
           <>
