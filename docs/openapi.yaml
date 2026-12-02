@@ -1185,6 +1185,11 @@ components:
         exclusionReason: { type: [string, "null"], maxLength: 2000 }
         excludedAt: { type: [string, "null"], format: date-time }
         excludedBy: { oneOf: [{ $ref: "#/components/schemas/NamedRef" }, { type: "null" }] }
+        respondentName:
+          type: [string, "null"]
+          description: >-
+            Who submitted it (the survey's "Full Name" answer). Sent to admins only; viewers never get this field.
+            null when the form didn't ask for a name.
     ResponseUpdate:
       oneOf:
         - type: object

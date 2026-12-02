@@ -17,6 +17,20 @@ const hidden = (question: string) => {
 const isSection = (v: RawAnswer): v is RawAnswers => typeof v === "object" && !Array.isArray(v);
 const valuesOf = (v: string | string[]) => (Array.isArray(v) ? v : [v]).map((x) => x.trim()).filter(Boolean);
 
+// Who answered: the "Full Name" answer, anywhere in the submission (same rule as the backend). null if absent.
+export function respondentNameOf(raw: RawAnswers): string | null {
+  for (const [name, value] of Object.entries(raw)) {
+    if (isSection(value)) {
+      const inner = respondentNameOf(value);
+      if (inner) return inner;
+    } else if (NAME_QUESTIONS.includes(name.trim().toLowerCase())) {
+      const text = valuesOf(value).join(", ");
+      if (text) return text;
+    }
+  }
+  return null;
+}
+
 // Every answer by form section; leaves out names, contact details, the timestamp, blanks, and answers that are
 // exactly one of `shown` (likes / dislikes / wants, already on the page).
 export function sectionsOf(raw: RawAnswers, shown: string[]): Section[] {

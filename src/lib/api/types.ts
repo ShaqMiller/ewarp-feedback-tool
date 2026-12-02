@@ -330,6 +330,9 @@ export type ResponseSort = "newest" | "oldest";
 // Whether a response counts. An admin can exclude one (e.g. a test or a biased answer) with a reason: it stays
 // saved and visible here, but leaves every count, gap, score and the map, and AI skips it. Restoring undoes that.
 export type ResponseExclusion = {
+  // Admins only: who submitted it (the survey's "Full Name" answer). Missing or null for viewers, or when the form
+  // didn't ask. Sent with GET /responses and GET /responses/:id.
+  respondentName?: string | null;
   includedInAnalysis: boolean;
   exclusionReason: string | null;
   excludedAt: string | null;
