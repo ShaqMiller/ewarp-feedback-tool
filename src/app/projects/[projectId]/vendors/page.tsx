@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExportMenu } from "@/components/ui/ExportMenu";
+import { exportHref } from "@/components/ui/exportHref";
 import { GearIcon } from "@/components/ui/icons";
 import { api, orNotFound } from "@/lib/api";
 import { plural } from "@/lib/format";
@@ -34,6 +36,14 @@ export default async function VendorsPage({ params }: PageProps<"/projects/[proj
               {vendors >= 2 && <Link href={`/projects/${project.id}/vendors/compare`} className={linkClass}>Compare vendors</Link>}
               {me.role === "admin" && (
                 <>
+                  {vendors > 0 && (
+                    <ExportMenu
+                      options={[
+                        { label: "Vendor scores", hint: "The ranking with the numbers behind each score", href: exportHref(projectId, "vendors") },
+                        { label: "Feature × vendor grid", hint: "Which vendor offers which feature", href: exportHref(projectId, "matrix") },
+                      ]}
+                    />
+                  )}
                   <Link href={`/projects/${project.id}/settings/weights`} className={linkClass}>
                     Scoring weights
                   </Link>
