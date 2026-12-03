@@ -2,37 +2,16 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { GROUP_LABELS, type ResponseListItem } from "@/lib/api/types";
+import type { ResponseListItem } from "@/lib/api/types";
+import { byPerson } from "@/lib/people";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
+import { ExportMenu } from "@/components/ui/ExportMenu";
+import { exportHref } from "@/components/ui/exportHref";
 import { EmptyState } from "@/components/ui/primitives";
-
-type Person = {
-  key: string;
-  name: string | null; // null: the form had no name for these responses
-  roles: string[];
-  responses: ResponseListItem[]; // newest first
-};
 
 const inputClass =
   "h-[34px] w-full min-w-0 rounded-[7px] border border-line bg-surface px-2.5 text-[13px] placeholder:text-faint sm:max-w-xs";
-
-// One row per person (names matched ignoring case and spacing), A to Z, with each platform they answered for.
-function byPerson(responses: ResponseListItem[]): Person[] {
-  const people = new Map<string, Person>();
-  for (const r of responses) {
-    const name = r.respondentName?.trim() || null;
-    const key = name ? name.toLowerCase().replace(/\s+/g, " ") : "";
-    const person = people.get(key) ?? { key, name, roles: [], responses: [] };
-    const role = GROUP_LABELS[r.group];
-    if (!person.roles.includes(role)) person.roles.push(role);
-    person.responses.push(r);
-    people.set(key, person);
-  }
-  return [...people.values()].sort((a, b) =>
-    a.name === null ? 1 : b.name === null ? -1 : a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
-  );
-}
 
 export function Submitters({ projectId, responses }: { projectId: string; responses: ResponseListItem[] }) {
   const [query, setQuery] = useState("");
@@ -78,6 +57,11 @@ export function Submitters({ projectId, responses }: { projectId: string; respon
           <Button variant="secondary" onClick={copy} disabled={named.length === 0}>
             {copied ? "Copied" : "Copy names"}
           </Button>
+          {responses.length > 0 && (
+            <ExportMenu
+              options={[{ label: "Who submitted", hint: "One row per person: roles, vendors and dates", href: exportHref(projectId, "submitted") }]}
+            />
+          )}
         </div>
       </header>
 

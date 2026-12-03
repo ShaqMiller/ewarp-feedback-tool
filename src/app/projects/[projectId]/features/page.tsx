@@ -6,6 +6,8 @@ import { TopBar } from "@/components/shell/TopBar";
 import { FeatureTable, FeatureTableSkeleton } from "@/components/features/FeatureTable";
 import { FEATURE_SORTS, parseFeatureQuery } from "@/components/features/query";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { ExportMenu } from "@/components/ui/ExportMenu";
+import { exportHref } from "@/components/ui/exportHref";
 import { AddFeature } from "@/components/features/AddFeature";
 
 export const metadata: Metadata = { title: "Features" };
@@ -31,7 +33,23 @@ export default async function FeaturesPage({ params, searchParams }: PageProps<"
                 : "Features appear once AI reads the first survey responses, or when an admin adds one"}
             </p>
           </div>
-          {vendors && <AddFeature projectId={project.id} vendors={vendors.map((v) => ({ id: v.id, name: v.name }))} />}
+          {vendors && (
+            <div className="flex flex-wrap gap-2">
+              {features > 0 && (
+                <ExportMenu
+                  options={[
+                    {
+                      label: "Features",
+                      hint: "This list as filtered, with wants, likes, dislikes and who offers each",
+                      href: exportHref(projectId, "features", { view: query.view, q: query.q, sort: query.sort }),
+                    },
+                    { label: "Feature × vendor grid", hint: "Which vendor offers which feature", href: exportHref(projectId, "matrix") },
+                  ]}
+                />
+              )}
+              <AddFeature projectId={project.id} vendors={vendors.map((v) => ({ id: v.id, name: v.name }))} />
+            </div>
+          )}
         </div>
         <ListToolbar
           search={{ param: "q", value: query.q, placeholder: "Search features", label: "Search features" }}

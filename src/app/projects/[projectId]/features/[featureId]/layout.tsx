@@ -4,6 +4,8 @@ import { TopBar } from "@/components/shell/TopBar";
 import { FeatureHeader } from "@/components/features/detail/FeatureHeader";
 import { RouteTabs } from "@/components/ui/RouteTabs";
 import { ShowInMapLink } from "@/components/map/ShowInMapLink";
+import { ExportMenu } from "@/components/ui/ExportMenu";
+import { exportHref } from "@/components/ui/exportHref";
 import { FeatureAdmin } from "@/components/features/detail/FeatureAdmin";
 
 type Props = LayoutProps<"/projects/[projectId]/features/[featureId]">;
@@ -41,7 +43,27 @@ export default async function FeatureLayout({ children, params }: Props) {
           <FeatureHeader
             feature={feature}
             vendorCount={project.counts.vendors}
-            action={<ShowInMapLink projectId={project.id} focusId={feature.id} />}
+            action={
+              <div className="flex flex-wrap gap-2">
+                {vendors && (
+                  <ExportMenu
+                    options={[
+                      {
+                        label: "What people said",
+                        hint: "Every survey response and admin entry about this feature",
+                        href: exportHref(project.id, "feature-feedback", { feature: feature.id }),
+                      },
+                      {
+                        label: "Vendor coverage",
+                        hint: "Which vendors offer it and what their users said",
+                        href: exportHref(project.id, "feature-vendors", { feature: feature.id }),
+                      },
+                    ]}
+                  />
+                )}
+                <ShowInMapLink projectId={project.id} focusId={feature.id} />
+              </div>
+            }
           />
           {vendors && (
             <FeatureAdmin

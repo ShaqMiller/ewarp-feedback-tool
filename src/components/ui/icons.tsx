@@ -92,3 +92,11 @@ export const MoreIcon = icon(
     <circle cx="18" cy="12" r="1.2" />
   </>,
 );
+
+export const DownloadIcon = icon(
+  <>
+    <path d="M12 4v11" />
+    <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+    <path d="M5 19h14" />
+  </>,
+);

@@ -7,6 +7,8 @@ import { XIcon } from "@/components/ui/icons";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { TopBar } from "@/components/shell/TopBar";
 import { ResponseList, ResponsesSkeleton } from "@/components/responses/ResponseList";
+import { ExportMenu } from "@/components/ui/ExportMenu";
+import { exportHref } from "@/components/ui/exportHref";
 import { parseResponseQuery, responsesHref, SORT_OPTIONS, STATUS_OPTIONS } from "@/components/responses/query";
 
 export const metadata: Metadata = { title: "Responses" };
@@ -16,11 +18,14 @@ export const metadata: Metadata = { title: "Responses" };
 export default async function ResponsesPage({ params, searchParams }: PageProps<"/projects/[projectId]/responses">) {
   const { projectId } = await params;
   const query = parseResponseQuery(await searchParams);
-  const [project, vendors, surveys] = await Promise.all([
+  const [project, vendors, surveys, me] = await Promise.all([
     orNotFound(api.getProject(projectId)),
     api.listVendors(projectId, { sort: "name" }),
     api.listSurveys(projectId),
+    api.getMe(),
   ]);
+  // The export takes the page's filters (not its page number) and includes excluded responses, marked as such.
+  const filters = { group: query.group, vendor: query.vendor, survey: query.survey, status: query.status, q: query.q, sort: query.sort };
   const base = `/projects/${projectId}/responses`;
   const survey = surveys.items.find((s) => s.id === query.survey);
 
@@ -28,13 +33,27 @@ export default async function ResponsesPage({ params, searchParams }: PageProps<
     <>
       <TopBar crumbs={[{ label: project.name, href: `/projects/${project.id}` }, { label: "Responses" }]} />
       <main className="flex flex-col gap-4 px-4 py-5 sm:px-6 sm:py-[22px]">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Responses</h1>
-          <p className="text-[13px] text-muted">
-            {project.counts.responses > 0
-              ? `${plural(project.counts.responses, "response")} from ${plural(project.counts.surveys, "survey")}`
-              : "Responses appear here as people fill in the survey"}
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Responses</h1>
+            <p className="text-[13px] text-muted">
+              {project.counts.responses > 0
+                ? `${plural(project.counts.responses, "response")} from ${plural(project.counts.surveys, "survey")}`
+                : "Responses appear here as people fill in the survey"}
+            </p>
+          </div>
+          {me.role === "admin" && project.counts.responses > 0 && (
+            <ExportMenu
+              options={[
+                {
+                  label: "Responses",
+                  hint: "Every response matching these filters, with names, all survey answers and linked features",
+                  href: exportHref(projectId, "responses", filters),
+                },
+                { label: "Who submitted", hint: "One row per person, with their roles and vendors", href: exportHref(projectId, "submitted") },
+              ]}
+            />
+          )}
         </div>
 
         <ListToolbar
