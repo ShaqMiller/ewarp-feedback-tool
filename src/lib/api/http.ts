@@ -12,13 +12,13 @@ function createHttpApi(baseUrl: string): (token?: string) => FeedbackApi {
 
 function client(baseUrl: string, headers: Record<string, string>): FeedbackApi {
 
-  async function request<T>(method: string, path: string, init: { query?: Query; body?: unknown } = {}): Promise<T> {
+  async function request<T>(method: string, path: string, init: { query?: Query; body?: unknown; base?: string } = {}): Promise<T> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(init.query ?? {})) {
       if (value !== undefined) params.set(key, String(value));
     }
     const qs = params.size ? `?${params}` : "";
-    const res = await fetch(`${baseUrl}${path}${qs}`, {
+    const res = await fetch(`${init.base ?? baseUrl}${path}${qs}`, {
       method,
       cache: "no-store",
       headers: init.body === undefined ? headers : { ...headers, "Content-Type": "application/json" },
@@ -80,6 +80,8 @@ function client(baseUrl: string, headers: Record<string, string>): FeedbackApi {
     rereadResponses: (projectId, body = {}) => request("POST", `${p(projectId)}/responses/reread`, { body }),
     resetProject: (projectId, body) => request("POST", `${p(projectId)}/reset`, { body }),
     listSurveys: (projectId) => get(`${p(projectId)}/surveys`),
+    // The one route outside /api/v1.
+    listSubmissions: () => request("GET", "/survey-submissions", { base: baseUrl.replace(/\/api\/v1$/, "") }),
     getGraph: (projectId, filters) => get(`${p(projectId)}/graph`, filters),
     listActivity: (projectId, query) => get(`${p(projectId)}/activity`, query),
   };

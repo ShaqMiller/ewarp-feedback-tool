@@ -585,3 +585,10 @@ These will follow the same conventions when their pages are built:
 
 - `GET /projects/:projectId/insights`: ranked AI findings for the Insights section
 - `GET /projects/:projectId/surveys/:surveyId`: if surveys get their own detail page
+
+## Survey submissions (Settings › Export data)
+
+`GET /survey-submissions` — admins only. Note it sits at the API host's root, **not** under `/api/v1`.
+Returns a plain array of every Google Form submission as received, across all projects:
+`[{ "id", "form", "submittedAt", "receivedAt", "answers" }]`. A response built from a submission has the id
+`rsp_<submission id>`; the UI uses that to keep only the current project's submissions.

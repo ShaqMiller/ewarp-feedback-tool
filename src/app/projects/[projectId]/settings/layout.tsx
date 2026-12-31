@@ -26,6 +26,7 @@ export default async function SettingsLayout({ children, params }: LayoutProps<"
                 { segment: "vendors", label: "Vendors" },
                 { segment: "weights", label: "Weights" },
                 { segment: "submitted", label: "Submitted" },
+                { segment: "export", label: "Export data" },
                 { segment: "users", label: "Users" },
                 { segment: "data", label: "Data source" },
                 { segment: "reset", label: "Reset" },

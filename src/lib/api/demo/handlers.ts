@@ -1049,6 +1049,22 @@ export const demoApi: DemoApi = {
     return queue([...new Set(ids)]);
   },
 
+  // Demo responses stand in for their own form submissions. Seed rows without one get the three written answers.
+  async listSubmissions() {
+    await sleep();
+    return db.responses.map((r) => ({
+      id: r.id.replace(/^rsp_/, ""),
+      form: db.vendors.find((v) => v.id === r.vendorId)?.name ?? "",
+      submittedAt: r.submittedAt,
+      receivedAt: r.submittedAt,
+      answers: r.raw ?? {
+        "What do you like about the platform?": r.likes,
+        "What don't you like about the platform?": r.dislikes,
+        "What additions would make the platform more useful?": r.wants,
+      },
+    }));
+  },
+
   async listSurveys(projectId) {
     await sleep();
     projectOr404(projectId);
@@ -1139,6 +1155,7 @@ export const demoApi: DemoApi = {
 // The demo API as one signed-in user sees it: 401 without a valid session, 403 when a viewer tries to change something.
 // `token` comes from the session cookie (app pages) or the Authorization header (the /api/v1 reference API).
 const ADMIN_ONLY = new Set<string>([
+  "listSubmissions",
   "createVendor",
   "updateVendor",
   "deleteVendor",
