@@ -411,3 +411,13 @@ export type ActivityEvent =
       feature: { id: Id; name: string };
     };
 
+
+// GET /survey-submissions (admins only, at the API host's root, not under /api/v1): every Google Form submission
+// exactly as received, across all projects. A response built from one has the id "rsp_" + the submission's id.
+export type SurveySubmission = {
+  id: string;
+  form: string;
+  submittedAt: string;
+  receivedAt: string;
+  answers: Record<string, unknown>; // questions to answers; a nested object is a form section
+};

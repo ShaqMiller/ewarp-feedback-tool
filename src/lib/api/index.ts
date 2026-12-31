@@ -60,6 +60,7 @@ import type {
   ResponseUpdateResult,
   ResponseWithMentions,
   Survey,
+  SurveySubmission,
   VendorSort,
   Weights,
   WeightsUpdate,
@@ -136,6 +137,7 @@ export type FeedbackApi = {
   rereadResponses(projectId: Id, body?: RereadRequest): Promise<RereadResult>;
   resetProject(projectId: Id, body: ProjectResetRequest): Promise<ProjectResetResult>;
   listSurveys(projectId: Id): Promise<List<Survey>>;
+  listSubmissions(): Promise<SurveySubmission[]>;
   getGraph(projectId: Id, filters?: ProjectFilters): Promise<ProjectGraph>;
   listActivity(projectId: Id, query?: { limit?: number }): Promise<List<ActivityEvent>>;
 };
@@ -204,6 +206,7 @@ export const api: FeedbackApi = {
   listResponses: cache(forward("listResponses")),
   getResponse: cache(forward("getResponse")),
   listSurveys: cache(forward("listSurveys")),
+  listSubmissions: cache(forward("listSubmissions")),
   getGraph: cache(forward("getGraph")),
   listActivity: cache(forward("listActivity")),
   // Writes are never cached.
